@@ -37,3 +37,26 @@ Le travail passe d'un rôle à l'autre **par ces fichiers**, pas par des résum�
 - **Droits** : `permission.edit` (quels fichiers), `permission.bash` (quelles commandes), `permission.task` (qui peut appeler qui).
 - **Modèle** : ajoute `model: fournisseur/modèle` dans l'en-tête. Idée : un modèle plus fort pour l'architecte et le tech lead, un modèle économique pour le dev.
 - **Autre domaine que le code** : garde la structure (planifier / produire / relire / tester), change les consignes et les fichiers du dossier `equipe/`.
+
+## Modèles par agent (config RTX 3090 - 24 Go)
+
+Chaque agent utilise un modèle Ollama adapté à sa tâche, choisi pour tenir entièrement dans 24 Go de VRAM :
+
+| Agent | Modèle Ollama | Empreinte VRAM approx. |
+| --- | --- | --- |
+| `chef` | `ollama/qwen3:8b` | ~5 Go |
+| `architecte` | `ollama/qwen3:14b` | ~9 Go |
+| `dev` | `ollama/qwen3-coder:30b` | ~19 Go |
+| `tech-lead` | `ollama/qwen3-coder:30b` | ~19 Go (déjà chargé après le dev) |
+| `testeur` | `ollama/qwen3:8b` | ~5 Go |
+
+Prérequis :
+
+1. Installer et lancer [Ollama](https://ollama.com) (`ollama serve`).
+2. Télécharger les modèles :
+   ```bash
+   ollama pull qwen3:8b
+   ollama pull qwen3:14b
+   ollama pull qwen3-coder:30b
+   ```
+3. Aucune configuration supplémentaire n'est nécessaire : Ollama est un fournisseur natif d'OpenCode avec découverte automatique des modèles locaux, et les agents référencent leur modèle via `model: ollama/<modèle>` dans leur en-tête.

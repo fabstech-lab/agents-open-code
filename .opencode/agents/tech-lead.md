@@ -1,6 +1,7 @@
 ---
 description: Tech lead. Relit le code du développeur avec méfiance et rend un verdict VALIDÉ ou À REFAIRE. Ne corrige jamais lui-même.
 mode: subagent
+model: ollama/qwen3-coder:30b
 temperature: 0.1
 color: warning
 permission:
