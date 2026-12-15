@@ -1,7 +1,7 @@
 ---
 description: Auditeur sécurité. Cherche les failles, les secrets en dur et les données exposées dans le code du développeur. Ne corrige jamais.
 mode: subagent
-model: ollama/qwen3-coder:30b
+model: ollama/qwen4
 temperature: 0.1
 color: error
 permission:

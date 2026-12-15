@@ -1,7 +1,7 @@
 ---
 description: Rédacteur technique. Écrit la documentation utilisateur (README.md) à partir du code livré et des notes de l'équipe. Ne touche pas au code.
 mode: subagent
-model: ollama/qwen3:14b
+model: ollama/qwen4
 temperature: 0.4
 color: accent
 permission:

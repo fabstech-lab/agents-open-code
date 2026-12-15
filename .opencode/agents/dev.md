@@ -1,7 +1,7 @@
 ---
 description: Développeur. Seul membre de l'équipe autorisé à modifier le code. Suit le plan étape par étape et corrige selon les retours du tech lead et du testeur.
 mode: subagent
-model: ollama/qwen3-coder:30b
+model: ollama/qwen4
 temperature: 0.2
 color: success
 permission:

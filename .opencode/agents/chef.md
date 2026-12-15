@@ -1,7 +1,7 @@
 ---
 description: Chef d'équipe. Reçoit le besoin, le fait clarifier par l'analyste, fait travailler l'architecte, le dev, le tech lead, la sécurité, le testeur puis le rédacteur, renvoie au dev tant qu'il y a des défauts. Ne code pas.
 mode: primary
-model: ollama/qwen3:8b
+model: ollama/qwen4
 temperature: 0.2
 color: accent
 permission:

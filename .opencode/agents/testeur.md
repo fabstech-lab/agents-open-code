@@ -1,7 +1,7 @@
 ---
 description: Testeur, client très difficile. Essaie de casser l'application avec des cas réalistes et rend un verdict VALIDÉ ou RECALÉ. Ne corrige jamais.
 mode: subagent
-model: ollama/qwen3:8b
+model: ollama/qwen4
 temperature: 0.4
 color: error
 permission:

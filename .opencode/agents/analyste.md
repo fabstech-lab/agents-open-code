@@ -1,7 +1,7 @@
 ---
 description: Analyste. Traduit le besoin brut de l'utilisateur en besoin clair et complet pour l'équipe. Pose des questions via equipe/BESOIN.md si le besoin est ambigu. Ne code pas, ne planifie pas.
 mode: subagent
-model: ollama/qwen3:14b
+model: ollama/qwen4
 temperature: 0.3
 color: info
 permission:

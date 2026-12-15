@@ -18,14 +18,14 @@ Règle d'or : **un seul membre a le droit de modifier le code, le dev.** Les aut
 ```mermaid
 flowchart TD
     U["👤 Utilisateur"]
-    C["🎩 chef (qwen3:8b)"]
-    A["📋 analyste (qwen3:14b)"]
-    AR["🏗️ architecte (qwen3:14b)"]
-    D["💻 dev (qwen3-coder:30b)"]
-    TL["🔍 tech-lead (qwen3-coder:30b)"]
-    S["🔐 securite (qwen3-coder:30b)"]
-    T["🧪 testeur (qwen3:8b)"]
-    R["📝 redacteur (qwen3:14b)"]
+    C["🎩 chef (qwen4)"]
+    A["📋 analyste (qwen4)"]
+    AR["🏗️ architecte (qwen4)"]
+    D["💻 dev (qwen4)"]
+    TL["🔍 tech-lead (qwen4)"]
+    S["🔐 securite (qwen4)"]
+    T["🧪 testeur (qwen4)"]
+    R["📝 redacteur (qwen4)"]
 
     U --> C
     C -->|"besoin brut, mot pour mot"| A
@@ -51,7 +51,7 @@ flowchart TD
     style S fill:#fadbd8,stroke:#cb4335
 ```
 
-L'analyste peut faire revenir la main à l'utilisateur (`ATTENTE : QUESTIONS`, 2 passages maximum). Les trois verdicts négatifs (`À REFAIRE`, `RISQUE`, `RECALÉ`) retombent sur le dev : le chef limite à 3 allers-retours avant de rendre la main à l'utilisateur. La séquence dev → tech-lead → securite réutilise le même modèle 30B : aucun rechargement de modèle en VRAM pendant la phase la plus fréquente.
+L'analyste peut faire revenir la main à l'utilisateur (`ATTENTE : QUESTIONS`, 2 passages maximum). Les trois verdicts négatifs (`À REFAIRE`, `RISQUE`, `RECALÉ`) retombent sur le dev : le chef limite à 3 allers-retours avant de rendre la main à l'utilisateur. Toute l'équipe utilise le même modèle (Qwen4) : aucun rechargement de modèle entre les agents, du début à la fin du pipeline.
 
 ## Installer
 1. Copie le dossier `.opencode/` à la racine de ton projet (ou dans `~/.config/opencode/` pour l'avoir partout : les fichiers `agents/` et `commands/` y sont lus aussi).
@@ -79,28 +79,35 @@ Le travail passe d'un rôle à l'autre **par ces fichiers**, pas par des résum�
 - **Modèle** : ajoute `model: fournisseur/modèle` dans l'en-tête. Idée : un modèle plus fort pour l'architecte et le tech lead, un modèle économique pour le dev.
 - **Autre domaine que le code** : garde la structure (planifier / produire / relire / tester), change les consignes et les fichiers du dossier `equipe/`.
 
-## Modèles par agent (config RTX 3090 - 24 Go)
+## Modèles par agent (config RTX 3090 : 24 Go VRAM + 32 Go RAM)
 
-Chaque agent utilise un modèle Ollama adapté à sa tâche, choisi pour tenir entièrement dans 24 Go de VRAM :
+Toute l'équipe tourne sur **Qwen4-35B-A3B** (MoE : 35B de paramètres totaux, 3B actifs par token, contexte natif 1M, multimodal), via `model: ollama/qwen4` dans l'en-tête de chaque agent.
 
-| Agent | Modèle Ollama | Empreinte VRAM approx. |
-| --- | --- | --- |
-| `chef` | `ollama/qwen3:8b` | ~5 Go |
-| `analyste` | `ollama/qwen3:14b` | ~9 Go |
-| `architecte` | `ollama/qwen3:14b` | ~9 Go |
-| `dev` | `ollama/qwen3-coder:30b` | ~19 Go |
-| `tech-lead` | `ollama/qwen3-coder:30b` | ~19 Go (déjà chargé après le dev) |
-| `testeur` | `ollama/qwen3:8b` | ~5 Go |
-| `securite` | `ollama/qwen3-coder:30b` | ~19 Go (déjà chargé après le tech-lead) |
-| `redacteur` | `ollama/qwen3:14b` | ~9 Go (déjà chargé pour l'architecte) |
+| Agent | Modèle Ollama |
+| --- | --- |
+| `chef` | `ollama/qwen4` |
+| `analyste` | `ollama/qwen4` |
+| `architecte` | `ollama/qwen4` |
+| `dev` | `ollama/qwen4` |
+| `tech-lead` | `ollama/qwen4` |
+| `securite` | `ollama/qwen4` |
+| `testeur` | `ollama/qwen4` |
+| `redacteur` | `ollama/qwen4` |
+
+Pourquoi un seul modèle :
+
+- **Aucun rechargement** entre agents, du début à la fin du pipeline.
+- **Offload hybride GPU + RAM** : seuls 3B de paramètres sont actifs par token, Ollama répartit automatiquement les poids entre les 24 Go de VRAM et la RAM (débit constaté sur ce type de config : 50 à 80 tokens/s).
+- **Contexte 1M natif** et multimodal.
 
 Prérequis :
 
-1. Installer et lancer [Ollama](https://ollama.com) (`ollama serve`).
-2. Télécharger les modèles :
+1. Installer et lancer [Ollama](https://ollama.com) (`ollama serve`), avec au minimum 32 Go de RAM système en plus des 24 Go de VRAM.
+2. Télécharger le modèle :
    ```bash
-   ollama pull qwen3:8b
-   ollama pull qwen3:14b
-   ollama pull qwen3-coder:30b
+   ollama pull qwen4
    ```
-3. Aucune configuration supplémentaire n'est nécessaire : Ollama est un fournisseur natif d'OpenCode avec découverte automatique des modèles locaux, et les agents référencent leur modèle via `model: ollama/<modèle>` dans leur en-tête.
+3. Limiter le contexte à 32k-128k : le KV cache du contexte 1M dépasse la RAM disponible.
+4. Aucune configuration supplémentaire n'est nécessaire : Ollama est un fournisseur natif d'OpenCode avec découverte automatique des modèles locaux.
+
+Variante plein VRAM (24 Go, sans offload RAM) : voir la branche `modeles-qwen4-scenario2`, qui garde `qwen3:8b` pour le chef et le testeur.
