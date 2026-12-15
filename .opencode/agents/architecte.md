@@ -1,6 +1,7 @@
 ---
 description: Architecte. Transforme un besoin en plan de travail découpé en étapes. Ne code jamais. À appeler en premier.
 mode: subagent
+model: ollama/qwen3:14b
 temperature: 0.2
 color: info
 permission:
