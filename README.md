@@ -18,13 +18,13 @@ Règle d'or : **un seul membre a le droit de modifier le code, le dev.** Les aut
 ```mermaid
 flowchart TD
     U["👤 Utilisateur"]
-    C["🎩 chef (qwen3:8b)"]
+    C["🎩 chef (qwen3.5:4b)"]
     A["📋 analyste (qwen4)"]
     AR["🏗️ architecte (qwen4)"]
     D["💻 dev (qwen4)"]
     TL["🔍 tech-lead (qwen4)"]
     S["🔐 securite (qwen4)"]
-    T["🧪 testeur (qwen3:8b)"]
+    T["🧪 testeur (qwen3.5:4b)"]
     R["📝 redacteur (qwen4)"]
 
     U --> C
@@ -51,7 +51,7 @@ flowchart TD
     style S fill:#fadbd8,stroke:#cb4335
 ```
 
-L'analyste peut faire revenir la main à l'utilisateur (`ATTENTE : QUESTIONS`, 2 passages maximum). Les trois verdicts négatifs (`À REFAIRE`, `RISQUE`, `RECALÉ`) retombent sur le dev : le chef limite à 3 allers-retours avant de rendre la main à l'utilisateur. Les rôles de fond (analyste → … → redacteur) tournent sur Qwen4 ; le chef et le testeur restent sur qwen3:8b, léger et déjà en VRAM.
+L'analyste peut faire revenir la main à l'utilisateur (`ATTENTE : QUESTIONS`, 2 passages maximum). Les trois verdicts négatifs (`À REFAIRE`, `RISQUE`, `RECALÉ`) retombent sur le dev : le chef limite à 3 allers-retours avant de rendre la main à l'utilisateur. Les rôles de fond (analyste → … → redacteur) tournent sur Qwen4 ; le chef et le testeur restent sur qwen3.5:4b, léger et déjà en VRAM.
 
 ## Installer
 1. Copie le dossier `.opencode/` à la racine de ton projet (ou dans `~/.config/opencode/` pour l'avoir partout : les fichiers `agents/` et `commands/` y sont lus aussi).
@@ -85,18 +85,18 @@ Les rôles qui comptent pour la qualité tournent sur **Qwen4-35B-A3B** (MoE : 3
 
 | Agent | Modèle Ollama |
 | --- | --- |
-| `chef` | `ollama/qwen3:8b` |
+| `chef` | `ollama/qwen3.5:4b` |
 | `analyste` | `ollama/qwen4` |
 | `architecte` | `ollama/qwen4` |
 | `dev` | `ollama/qwen4` |
 | `tech-lead` | `ollama/qwen4` |
 | `securite` | `ollama/qwen4` |
-| `testeur` | `ollama/qwen3:8b` |
+| `testeur` | `ollama/qwen3.5:4b` |
 | `redacteur` | `ollama/qwen4` |
 
 Pourquoi ce découpage :
 
-- Le chef (orchestration) et le testeur (cas d'essai simples) n'ont pas besoin du gros modèle : `qwen3:8b` (~5 Go) tient en VRAM à côté du cache de Qwen4, ce qui limite le débordement RAM de l'offload hybride.
+- Le chef (orchestration) et le testeur (cas d'essai simples) n'ont pas besoin du gros modèle : `qwen3.5:4b` (~3,3 Go, tools natifs) tient en VRAM à côté du cache de Qwen4, ce qui limite le débordement RAM de l'offload hybride.
 - Les rôles de production et de relecture (analyste, architecte, dev, tech-lead, securite, redacteur) profitent de la qualité, du contexte 1M et du comportement agentic de Qwen4.
 
 Prérequis :
