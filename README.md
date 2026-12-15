@@ -12,6 +12,47 @@ Un chef d'équipe et quatre rôles. Un rôle = un fichier Markdown : sa consigne
 
 Règle d'or : **un seul membre a le droit de modifier le code, le dev.** Les autres regardent, critiquent et écrivent leur avis dans `equipe/`.
 
+
+## Fonctionnement du pipeline
+
+```mermaid
+flowchart TD
+    U["👤 Utilisateur"]
+    C["🎩 chef (qwen3:8b)"]
+    A["📋 analyste (qwen3:14b)"]
+    AR["🏗️ architecte (qwen3:14b)"]
+    D["💻 dev (qwen3-coder:30b)"]
+    TL["🔍 tech-lead (qwen3-coder:30b)"]
+    S["🔐 securite (qwen3-coder:30b)"]
+    T["🧪 testeur (qwen3:8b)"]
+    R["📝 redacteur (qwen3:14b)"]
+
+    U --> C
+    C -->|"besoin brut, mot pour mot"| A
+    A -->|"ATTENTE : QUESTIONS"| C
+    C -->|"relais des questions"| U
+    U -->|"réponses"| C
+    C -->|"rappel avec réponses"| A
+    A -->|"PRÊT"| C
+    C --> AR
+    AR -->|"PLAN.md"| D
+    D -->|"code livré"| TL
+    TL -->|"VERDICT : À REFAIRE"| D
+    TL -->|"VALIDÉ"| S
+    S -->|"VERDICT : RISQUE"| D
+    S -->|"SÛR"| T
+    T -->|"VERDICT : RECALÉ"| D
+    T -->|"VALIDÉ"| R
+    R -->|"documentation"| U
+
+    style C fill:#f9e79f,stroke:#b7950b
+    style D fill:#d6eaf8,stroke:#2874a6
+    style A fill:#e8daef,stroke:#6c3483
+    style S fill:#fadbd8,stroke:#cb4335
+```
+
+L'analyste peut faire revenir la main à l'utilisateur (`ATTENTE : QUESTIONS`, 2 passages maximum). Les trois verdicts négatifs (`À REFAIRE`, `RISQUE`, `RECALÉ`) retombent sur le dev : le chef limite à 3 allers-retours avant de rendre la main à l'utilisateur. La séquence dev → tech-lead → securite réutilise le même modèle 30B : aucun rechargement de modèle en VRAM pendant la phase la plus fréquente.
+
 ## Installer
 1. Copie le dossier `.opencode/` à la racine de ton projet (ou dans `~/.config/opencode/` pour l'avoir partout : les fichiers `agents/` et `commands/` y sont lus aussi).
 2. Lance OpenCode dans le projet.
