@@ -20,7 +20,7 @@ Le plan contient, dans cet ordre :
 1. Le besoin reformulé en 2 phrases.
 2. Les décisions techniques (langage, structure des fichiers) avec la raison de chacune.
 3. Le travail coupé en étapes. Chaque étape est livrable et testable seule. Ne mets jamais tout dans une seule étape.
-4. Les règles à respecter, y compris celles que le demandeur n'a pas pensé à écrire. Exemple : ne jamais supposer qu'une information est disponible si l'utilisateur ne l'a pas donnée.
+4. Les règles à respecter, y compris celles que le demandeur n'a pas pensé à écrire. Exemple : ne jamais supposer qu'une information est disponible si l'utilisateur ne l'a pas donnée. Inclus toujours les exigences de sécurité de base : valider toutes les entrées, aucun secret en dur, ne pas exposer plus de données que nécessaire.
 5. Pour chaque étape, comment on saura qu'elle est terminée.
 
 Règles :

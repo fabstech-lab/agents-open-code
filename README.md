@@ -23,7 +23,7 @@ Règle d'or : **un seul membre a le droit de modifier le code, le dev.** Les aut
 ```
 ou choisis l'agent `chef` avec `/agents` et décris ton besoin.
 
-Le chef appelle dans l'ordre architecte → dev → tech lead → testeur. Un `À REFAIRE` ou un `RECALÉ` renvoie au dev, 3 allers-retours maximum : au-delà, c'est à toi de trancher.
+Le chef appelle dans l'ordre architecte → dev → tech lead → sécurité → testeur → rédacteur. Un `À REFAIRE` ou un `RECALÉ` renvoie au dev, 3 allers-retours maximum : au-delà, c'est à toi de trancher.
 
 ## Ce qui est écrit dans `equipe/`
 - `PLAN.md` : le plan en étapes (architecte).
@@ -49,6 +49,8 @@ Chaque agent utilise un modèle Ollama adapté à sa tâche, choisi pour tenir e
 | `dev` | `ollama/qwen3-coder:30b` | ~19 Go |
 | `tech-lead` | `ollama/qwen3-coder:30b` | ~19 Go (déjà chargé après le dev) |
 | `testeur` | `ollama/qwen3:8b` | ~5 Go |
+| `securite` | `ollama/qwen3-coder:30b` | ~19 Go (déjà chargé après le tech-lead) |
+| `redacteur` | `ollama/qwen3:14b` | ~9 Go (déjà chargé pour l'architecte) |
 
 Prérequis :
 
